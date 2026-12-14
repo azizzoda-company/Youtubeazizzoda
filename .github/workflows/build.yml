@@ -49,12 +49,84 @@ jobs:
           npx capacitor-assets generate --android || true
           npx cap sync android
 
-      - name: 7. Enable internet & hardware acceleration in AndroidManifest
+      - name: 7. Enable Internet, Audio Routing (Bluetooth/Wired), & Android PiP
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "usesCleartextTraffic" "$MANIFEST"; then
-            sed -i 's/<application/<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"/' "$MANIFEST"
-          fi
+          python3 - << 'EOF'
+          import os
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              manifest = f.read()
+
+          if "MODIFY_AUDIO_SETTINGS" not in manifest:
+              manifest = manifest.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application',
+                  1
+              )
+
+          if "usesCleartextTraffic" not in manifest:
+              manifest = manifest.replace(
+                  "<application",
+                  '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"',
+                  1
+              )
+
+          if "supportsPictureInPicture" not in manifest:
+              manifest = manifest.replace(
+                  "<activity",
+                  '<activity android:supportsPictureInPicture="true" android:resizeableActivity="true"',
+                  1
+              )
+
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(manifest)
+
+          main_act = "android/app/src/main/java/com/azizzoda/explorer/MainActivity.java"
+          if os.path.exists(main_act):
+              java_code = '''package com.azizzoda.explorer;
+
+          import android.app.PictureInPictureParams;
+          import android.media.AudioManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.util.Rational;
+          import android.webkit.WebSettings;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setVolumeControlStream(AudioManager.STREAM_MUSIC);
+              }
+
+              @Override
+              public void onStart() {
+                  super.onStart();
+                  try {
+                      WebSettings settings = getBridge().getWebView().getSettings();
+                      settings.setMediaPlaybackRequiresUserGesture(false);
+                  } catch (Exception ignored) {}
+              }
+
+              @Override
+              protected void onUserLeaveHint() {
+                  super.onUserLeaveHint();
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      try {
+                          PictureInPictureParams params = new PictureInPictureParams.Builder()
+                              .setAspectRatio(new Rational(16, 9))
+                              .build();
+                          enterPictureInPictureMode(params);
+                      } catch (Exception ignored) {}
+                  }
+              }
+          }
+          '''
+              with open(main_act, "w", encoding="utf-8") as f:
+                  f.write(java_code)
+          EOF
 
       - name: 8. Build Debug APK with Gradle
         run: |
