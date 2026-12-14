@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="tg" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AZIZZODA COMPANY — Global YouTube Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['Inter', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            ytBg: '#0f0f0f',
+            ytSurface: '#181818',
+            ytElevated: '#212121',
+            ytHover: '#272727',
+            ytBorder: '#303030',
+            ytRed: '#ff0000',
+            ytGold: '#f5c542',
+            ytText: '#f1f1f1',
+            ytMuted: '#aaaaaa',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      font-family: 'Roboto', 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* YouTube-style Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f0f0f; }
+    ::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #5a5a5a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ================= CINEMATIC INTRO SPLASH ================= */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 45%, #1c080a 0%, #09090b 65%, #050507 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      /* Pure CSS failsafe: guarantees splash disappears even if JS were ever delayed */
+      animation: cssSplashFailsafe 0.6s ease 3.2s forwards;
+    }
+    @keyframes cssSplashFailsafe {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+    #intro-splash.intro-exit {
+      opacity: 0 !important;
+      transform: scale(1.06);
+      pointer-events: none !important;
+      visibility: hidden;
+    }
+    .intro-grid {
+      position: absolute;
+      inset: -50%;
+      background-image:
+        linear-gradient(rgba(255, 0, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 197, 66, 0.05) 1px, transparent 1px);
+      background-size: 46px 46px;
+      transform: perspective(600px) rotateX(60deg) translateY(0);
+      animation: gridDrift 7s linear infinite;
+      mask-image: radial-gradient(circle at center, black 20%, transparent 70%);
+      -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 70%);
+    }
+    @keyframes gridDrift {
+      0% { transform: perspective(600px) rotateX(60deg) translateY(0); }
+      100% { transform: perspective(600px) rotateX(60deg) translateY(46px); }
+    }
+    .intro-glow-red {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 0, 0, 0.28) 0%, transparent 70%);
+      filter: blur(42px);
+      animation: pulseGlow 2.4s ease-in-out infinite alternate;
+    }
+    .intro-glow-gold {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.16) 0%, transparent 70%);
+      filter: blur(48px);
+      transform: translate(100px, -60px);
+      animation: pulseGlow 2.8s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes pulseGlow {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+    .svg-draw {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawStroke 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .svg-draw-delay {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      animation: drawStroke 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+
+    .brand-shimmer {
+      background: linear-gradient(110deg, #ffffff 0%, #e5e7eb 35%, #f5c542 48%, #ffffff 52%, #ff3b3b 65%, #ffffff 100%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: revealUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards, shimmerSweep 1.8s ease-in-out 0.65s forwards;
+    }
+    @keyframes revealUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmerSweep {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    .brand-subtitle {
+      opacity: 0;
+      letter-spacing: 0.45em;
+      animation: subtitleReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+    }
+    @keyframes subtitleReveal {
+      from { opacity: 0; transform: translateY(8px); letter-spacing: 0.58em; }
+      to { opacity: 0.85; transform: translateY(0); letter-spacing: 0.34em; }
+    }
+    .intro-progress-bar {
+      width: 0%;
+      animation: introLoad 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes introLoad { to { width: 100%; } }
+
+    /* Skeleton Shimmer */
+    .skeleton {
+      background: linear-gradient(90deg, #1d1d1d 25%, #2a2a2a 50%, #1d1d1d 75%);
+      background-size: 200% 100%;
+      animation: skel 1.4s infinite;
+    }
+    @keyframes skel {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Line clamp */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Autocomplete active item */
+    .ac-item.active { background-color: #303030; }
+  </style>
+</head>
+<body class="bg-ytBg text-ytText min-h-screen flex flex-col">
+
+  <!-- ==================== 1. CINEMATIC INTRO SPLASH ==================== -->
+  <div id="intro-splash" role="dialog" aria-label="AZIZZODA COMPANY Intro">
+    <div class="intro-grid"></div>
+    <div class="intro-glow-red"></div>
+    <div class="intro-glow-gold"></div>
+
+    <div class="relative z-10 flex flex-col items-center px-6 text-center">
+      <div class="mb-5">
+        <svg width="86" height="86" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="azGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff0000" />
+              <stop offset="55%" stop-color="#ff4d2e" />
+              <stop offset="100%" stop-color="#f5c542" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="44" stroke="url(#azGrad)" stroke-width="2.6" class="svg-draw" />
+          <ellipse cx="50" cy="50" rx="22" ry="44" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" class="svg-draw-delay" />
+          <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" class="svg-draw-delay" />
+          <path d="M41 34L68 50L41 66V34Z" stroke="url(#azGrad)" stroke-width="3" stroke-linejoin="round" fill="rgba(255,0,0,0.22)" class="svg-draw-delay" />
+        </svg>
+      </div>
+      <h1 class="brand-shimmer font-display text-3xl sm:text-5xl md:text-6xl font-black tracking-[0.16em] uppercase select-none">
+        AZIZZODA COMPANY
+      </h1>
+      <p class="brand-subtitle mt-2.5 text-[11px] sm:text-xs font-semibold text-ytGold uppercase select-none">
+        GLOBAL YOUTUBE EXPLORER
+      </p>
+      <div class="mt-7 w-44 sm:w-56 h-[2.5px] bg-white/10 rounded-full overflow-hidden">
+        <div class="intro-progress-bar h-full bg-gradient-to-r from-ytRed via-orange-400 to-ytGold rounded-full"></div>
+      </div>
+    </div>
+
+    <button id="skip-intro-btn"
+      class="absolute bottom-6 right-6 z-20 px-4 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-medium text-gray-300 hover:text-white transition backdrop-blur-md">
+      Гузаштан →
+    </button>
+  </div>
+
+  <!-- ==================== 2. YOUTUBE STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-ytBg/95 backdrop-blur-md border-b border-white/[0.08]">
+    <!-- Row 1: Brand Logo + Large Prominent Country Selector + API Settings -->
+    <div class="h-14 sm:h-16 px-2.5 sm:px-5 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Hamburger + YouTube-style AZIZZODA Logo -->
+      <div class="flex items-center gap-1 sm:gap-3 shrink-0">
+        <button id="sidebar-toggle-btn" class="hidden md:flex p-2 rounded-full hover:bg-ytHover text-white transition" title="Меню">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <button id="logo-home-btn" class="flex items-center gap-1.5 py-1 px-1 rounded-lg group" title="Саҳифаи асосӣ">
+          <div class="w-8 h-6 rounded-[7px] bg-ytRed flex items-center justify-center shadow-sm group-hover:brightness-110 transition">
+            <svg class="w-3.5 h-3.5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+          <div class="flex items-start">
+            <span class="font-display font-extrabold text-[16px] sm:text-[19px] tracking-tight text-white leading-none">AZIZZODA</span>
+            <span id="logo-country-sup" class="text-[10px] font-medium text-ytMuted ml-1 -mt-0.5 uppercase">TJ</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center: Large Prominent Country Selector Button -->
+      <div class="flex-1 flex justify-center max-w-md mx-1">
+        <button id="open-country-btn"
+          class="w-full sm:w-auto sm:min-w-[260px] flex items-center justify-between gap-2.5 h-10 sm:h-11 px-3.5 sm:px-5 rounded-full bg-[#222222] hover:bg-[#303030] border border-white/15 hover:border-ytRed/60 shadow-md transition group"
+          title="Интихоби давлат (195 давлат)">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="header-flag" class="text-2xl sm:text-[26px] leading-none shrink-0 group-hover:scale-110 transition">🇹🇯</span>
+            <div class="text-left min-w-0">
+              <div id="header-country-name" class="text-xs sm:text-sm font-bold text-white truncate leading-tight">Тоҷикистон</div>
+              <div class="text-[10px] text-ytMuted leading-tight hidden sm:block">Иваз кардани давлат (195)</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-ytMuted group-hover:text-white shrink-0 transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right: API Settings -->
+      <div class="flex items-center shrink-0">
+        <button id="open-settings-btn"
+          class="relative w-10 h-10 rounded-full bg-ytHover/60 hover:bg-ytHover flex items-center justify-center text-white transition"
+          title="Танзимоти YouTube API">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="api-status-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-ytBg" title="Ҳолати Демо"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Full-Width Edge-to-Edge Search Bar with Live Country Autocomplete -->
+    <div class="w-full px-2.5 sm:px-5 pb-2.5 pt-1 relative">
+      <form id="search-form" class="flex items-center w-full">
+        <div class="relative flex-1 flex items-center">
+          <svg class="w-5 h-5 text-ytMuted absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Ҷустуҷӯ дар Тоҷикистон..."
+            class="w-full h-11 sm:h-12 bg-[#121212] border border-ytBorder focus:border-[#1c62b9] rounded-l-full pl-11 pr-10 text-sm sm:text-base text-white placeholder-ytMuted focus:outline-none transition"
+          />
+          <button type="button" id="clear-search-btn"
+            class="hidden absolute right-2.5 p-1.5 rounded-full text-ytMuted hover:text-white hover:bg-ytHover transition" title="Тоза кардан">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <button type="submit"
+          class="h-11 sm:h-12 px-5 sm:px-7 bg-[#222222] hover:bg-ytHover border border-l-0 border-ytBorder rounded-r-full text-white font-medium text-sm flex items-center justify-center gap-2 transition"
+          title="Ҷустуҷӯ">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <span class="hidden sm:inline">Ҷустуҷӯ</span>
+        </button>
+      </form>
+
+      <!-- Full-Width Live Autocomplete Dropdown -->
+      <div id="autocomplete-dropdown"
+        class="hidden absolute left-2.5 right-2.5 sm:left-5 sm:right-5 top-[52px] sm:top-[56px] bg-[#212121] border border-ytBorder rounded-2xl shadow-2xl py-2 z-50 max-h-[65vh] overflow-y-auto">
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. APP SHELL (SIDEBAR + CONTENT) ==================== -->
+  <div class="flex flex-1 min-h-0">
+    <!-- Desktop Left Collapsible Sidebar -->
+    <aside id="desktop-sidebar"
+      class="hidden md:flex flex-col w-60 shrink-0 bg-ytBg border-r border-white/[0.06] sticky top-[120px] h-[calc(100vh-120px)] overflow-y-auto py-3 px-2.5 transition-all duration-200">
+      <nav id="sidebar-nav" class="space-y-1"></nav>
+      <div class="my-3 border-t border-white/[0.08]"></div>
+      <div class="px-3 py-1.5 text-[11px] font-semibold text-ytMuted uppercase tracking-wider sidebar-label">Давлатҳои маъмул</div>
+      <div id="sidebar-pinned-countries" class="space-y-0.5 mt-1"></div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 min-w-0 pb-20 md:pb-8">
+
+      <!-- ==================== FEED VIEW ==================== -->
+      <div id="feed-view">
+        <!-- Sticky Category Chips Bar -->
+        <div class="sticky top-[110px] sm:top-[120px] z-30 bg-ytBg/95 backdrop-blur-md px-3 sm:px-6 py-2.5 border-b border-white/[0.05]">
+          <div id="category-chips" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+
+        <div class="max-w-[1800px] mx-auto px-3 sm:px-6 pt-4 space-y-4">
+          <!-- Status / Demo Banner -->
+          <div id="status-bar" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="feed-heading" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span>🇹🇯 Тоҷикистон — Асосӣ</span>
+              </h1>
+              <span id="mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                Ҳолати Демо
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="banner-api-btn" class="px-3 py-1 rounded-full bg-ytRed/15 hover:bg-ytRed/25 text-red-400 border border-ytRed/30 font-medium transition">
+                Пайваст кардани YouTube API
+              </button>
+              <button id="refresh-btn" class="p-1.5 rounded-full hover:bg-ytHover text-ytMuted hover:text-white transition" title="Навсозӣ">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search Filters (Shown when searching) -->
+          <div id="search-filters-bar" class="hidden rounded-2xl bg-ytSurface border border-white/[0.08] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="text-ytMuted">Филтрҳо:</span>
+              <select id="filter-time" class="bg-ytBg border border-ytBorder rounded-xl px-3 py-1.5 text-white focus:outline-none">
+                <option value="all">Ҳама вақт</option>
+                <option value="today">Имрӯз (24 соат)</option>
+                <option value="week">Ин ҳафта</option>
+                <option value="month">Ин моҳ</option>
+              </select>
+              <select id="filter-order" class="bg-ytBg border border-ytBorder rounded-xl px-3 py-1.5 text-white focus:outline-none">
+                <option value="relevance">Мувофиқат</option>
+                <option value="date">Навтарин</option>
+                <option value="viewCount">Машҳуртарин</option>
+              </select>
+            </div>
+            <button id="exit-search-btn" class="text-xs font-medium text-ytRed hover:underline">
+              ← Бозгашт ба лентаи давлат
+            </button>
+          </div>
+
+          <!-- Error Box -->
+          <div id="error-box" class="hidden rounded-xl bg-red-950/60 border border-red-500/40 p-3.5 text-xs sm:text-sm text-red-200 flex items-start gap-3">
+            <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z" />
+            </svg>
+            <div class="flex-1">
+              <div id="error-title" class="font-semibold text-white">Хатогӣ</div>
+              <div id="error-msg" class="mt-0.5 text-red-200/90"></div>
+            </div>
+          </div>
+
+          <!-- YouTube Video Grid -->
+          <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7"></div>
+
+          <!-- Infinite Scroll Sentinel & Load More Button -->
+          <div id="infinite-sentinel" class="py-6 flex flex-col items-center justify-center gap-3">
+            <div id="loading-more-spinner" class="hidden flex items-center gap-2 text-xs text-ytMuted">
+              <svg class="w-5 h-5 animate-spin text-ytRed" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <span>Боргузории видеоҳои нав...</span>
+            </div>
+            <button id="load-more-btn"
+              class="hidden px-6 py-2.5 rounded-full bg-ytHover hover:bg-[#383838] text-sm font-medium text-white border border-white/10 transition">
+              Боргузории видеоҳои бештар
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WATCH VIEW ==================== -->
+      <div id="watch-view" class="hidden max-w-[1700px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
+        <div class="mb-3 flex items-center justify-between">
+          <button id="back-to-feed-btn"
+            class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ytHover hover:bg-[#383838] text-xs sm:text-sm font-medium text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span>Бозгашт ба лента</span>
+          </button>
+          <span id="watch-country-badge" class="text-xs text-ytMuted"></span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Primary Column: Player + Info -->
+          <div class="lg:col-span-8 space-y-3.5">
+            <div class="w-full aspect-video rounded-xl overflow-hidden bg-black shadow-2xl border border-white/[0.06]">
+              <iframe
+                id="watch-iframe"
+                class="w-full h-full"
+                src=""
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            <h1 id="watch-title" class="text-lg sm:text-xl font-bold text-white leading-snug"></h1>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="watch-channel-avatar"
+                  class="w-10 h-10 rounded-full bg-gradient-to-br from-ytRed to-orange-500 flex items-center justify-center font-bold text-white text-sm shrink-0">
+                  A
+                </div>
+                <div class="min-w-0">
+                  <div id="watch-channel-name" class="text-sm sm:text-[15px] font-semibold text-white truncate"></div>
+                  <div class="text-xs text-ytMuted">Канали YouTube</div>
+                </div>
+                <button id="watch-subscribe-btn"
+                  class="ml-2 px-4 py-2 rounded-full bg-white text-black hover:bg-gray-200 text-xs sm:text-sm font-semibold transition">
+                  Обуна шудан
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                <button id="watch-like-btn"
+                  class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ytHover hover:bg-[#383838] text-xs sm:text-sm font-medium text-white transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+                  </svg>
+                  <span id="watch-like-count">0</span>
+                </button>
+
+                <button id="watch-save-btn"
+                  class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ytHover hover:bg-[#383838] text-xs sm:text-sm font-medium text-white transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                  <span id="watch-save-text">Нигоҳ доштан</span>
+                </button>
+
+                <button id="watch-share-btn"
+                  class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ytHover hover:bg-[#383838] text-xs sm:text-sm font-medium text-white transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                  <span>Нусха</span>
+                </button>
+
+                <a id="watch-yt-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ytRed hover:bg-red-600 text-xs sm:text-sm font-medium text-white transition">
+                  <span>YouTube</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-ytHover/85 p-3.5 text-xs sm:text-sm">
+              <div id="watch-meta-line" class="font-semibold text-white mb-1.5"></div>
+              <p id="watch-description" class="text-gray-200 whitespace-pre-line line-clamp-3 leading-relaxed"></p>
+              <button id="toggle-desc-btn" class="mt-2 font-semibold text-white hover:underline text-xs">Бештар</button>
+            </div>
+          </div>
+
+          <!-- Secondary Column: Related Videos -->
+          <div class="lg:col-span-4 space-y-3">
+            <h2 class="text-base font-bold text-white">Видеоҳои монанд</h2>
+            <div id="related-videos-list" class="space-y-3"></div>
+            <button id="load-more-related-btn"
+              class="w-full py-2.5 rounded-full bg-ytHover hover:bg-[#383838] text-xs sm:text-sm font-medium text-white border border-white/10 transition">
+              Бештар нишон додан
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 4. MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav id="mobile-bottom-nav"
+    class="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-ytBg/95 backdrop-blur-md border-t border-white/10 flex items-center justify-around px-1">
+  </nav>
+
+  <!-- ==================== 5. WORLD COUNTRIES MODAL (195 COUNTRIES) ==================== -->
+  <div id="country-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-[#181818] border border-ytBorder rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-ytBorder flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white">Ҳамаи давлатҳои дунё (195)</h3>
+          <p class="text-xs text-ytMuted">Дилхоҳ давлатро интихоб кунед — видеоҳо ва хабарҳои ҳамон давлат мебароянд</p>
+        </div>
+        <button id="close-country-modal" class="p-2 rounded-full hover:bg-ytHover text-ytMuted hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-3 sm:p-4 border-b border-white/[0.06] space-y-3 bg-[#141414]">
+        <input id="country-search-input" type="text"
+          placeholder="Ҷустуҷӯи давлат (масалан: Тоҷикистон, Испания, TJ, US, Japan)..."
+          class="w-full bg-[#0f0f0f] border border-ytBorder focus:border-[#1c62b9] rounded-xl px-4 py-2.5 text-sm text-white placeholder-ytMuted focus:outline-none" />
+        <div id="continent-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div class="p-3 sm:p-4 overflow-y-auto space-y-4">
+        <div id="pinned-section">
+          <div class="text-xs font-semibold text-ytMuted uppercase tracking-wider mb-2">Давлатҳои интихобшуда</div>
+          <div id="pinned-countries-grid" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <div id="all-countries-count" class="text-xs font-semibold text-ytMuted uppercase tracking-wider mb-2">Ҳамаи давлатҳо</div>
+          <div id="countries-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. SETTINGS & API KEY MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#181818] border border-ytBorder rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-ytBorder flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-api-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h3 class="text-base sm:text-lg font-bold text-white">Танзимоти YouTube Data API v3</h3>
+        </div>
+        <button id="close-settings-modal" class="p-2 rounded-full hover:bg-ytHover text-ytMuted hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="space-y-2">
+          <label for="api-key-input" class="block text-xs font-semibold text-gray-300 uppercase">Калиди YouTube API (API Key)</label>
+          <div class="relative">
+            <input id="api-key-input" type="password" placeholder="AIzaSy..."
+              class="w-full bg-[#0f0f0f] border border-ytBorder focus:border-[#1c62b9] rounded-xl py-3 pl-4 pr-11 text-sm text-white font-mono placeholder-ytMuted focus:outline-none" />
+            <button type="button" id="toggle-api-eye" class="absolute right-3 top-1/2 -translate-y-1/2 text-ytMuted hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-ytMuted">Пас аз ворид кардани калид, ҳамаи видеоҳои намунавӣ нест шуда, видеоҳои зиндаи ҳамон давлат мебароянд.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="save-api-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-ytRed hover:bg-red-600 text-white text-sm font-semibold transition">
+            Захира кардан ва фаъолсозӣ
+          </button>
+          <button id="clear-api-btn" class="py-2.5 px-4 rounded-xl bg-ytHover hover:bg-[#383838] text-gray-200 text-sm font-medium transition">
+            Нест кардан
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-[#0f0f0f] border border-white/[0.08] p-4 space-y-2">
+          <h4 class="text-sm font-bold text-ytGold">Чӣ тавр дар 2 дақиқа калиди ройгон гирем?</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-gray-300 leading-relaxed">
+            <li>Ба <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline">console.cloud.google.com</a> бо аккаунти Google ворид шавед.</li>
+            <li>Дар боло <strong>Select a project → New Project</strong>-ро пахш карда, лоиҳаи нав созед.</li>
+            <li>Дар менюи чап ба <strong>APIs &amp; Services → Library</strong> дароед.</li>
+            <li><strong>YouTube Data API v3</strong>-ро ёфта, тугмаи <strong>Enable</strong>-ро пахш кунед.</li>
+            <li>Ба <strong>Credentials → + CREATE CREDENTIALS → API key</strong> гузаред.</li>
+            <li>Калидро нусхабардорӣ (Copy) карда, дар боло гузоред ва <strong>«Захира кардан»</strong>-ро пахш намоед.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== 7. COMPLETE APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. ALL 195 WORLD COUNTRIES DATASET
+    // =========================================================================
+    function isoToFlag(iso) {
+      return iso.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+    }
+
+    const RAW_COUNTRIES = [
+      // Central Asia (CA)
+      ['TJ','Тоҷикистон','Tajikistan','CA','tg'],
+      ['UZ','Ӯзбекистон','Uzbekistan','CA','uz'],
+      ['KZ','Қазоқистон','Kazakhstan','CA','kk'],
+      ['KG','Қирғизистон','Kyrgyzstan','CA','ky'],
+      ['TM','Туркманистон','Turkmenistan','CA','tk'],
+      // Europe (EU)
+      ['ES','Испания','Spain','EU','es'],
+      ['DE','Олмон','Germany','EU','de'],
+      ['FR','Фаронса','France','EU','fr'],
+      ['GB','Британия','United Kingdom','EU','en'],
+      ['IT','Италия','Italy','EU','it'],
+      ['RU','Русия','Russia','EU','ru'],
+      ['PL','Лаҳистон','Poland','EU','pl'],
+      ['UA','Украина','Ukraine','EU','uk'],
+      ['NL','Нидерландия','Netherlands','EU','nl'],
+      ['SE','Шветсия','Sweden','EU','sv'],
+      ['CH','Швейтсария','Switzerland','EU','de'],
+      ['PT','Португалия','Portugal','EU','pt'],
+      ['BE','Белгия','Belgium','EU','fr'],
+      ['AT','Австрия','Austria','EU','de'],
+      ['GR','Юнон','Greece','EU','el'],
+      ['CZ','Чехия','Czechia','EU','cs'],
+      ['RO','Руминия','Romania','EU','ro'],
+      ['HU','Маҷористон','Hungary','EU','hu'],
+      ['NO','Норвегия','Norway','EU','no'],
+      ['DK','Дания','Denmark','EU','da'],
+      ['FI','Финландия','Finland','EU','fi'],
+      ['IE','Ирландия','Ireland','EU','en'],
+      ['BY','Беларус','Belarus','EU','be'],
+      ['BG','Булғористон','Bulgaria','EU','bg'],
+      ['RS','Сербия','Serbia','EU','sr'],
+      ['HR','Хорватия','Croatia','EU','hr'],
+      ['SK','Словакия','Slovakia','EU','sk'],
+      ['SI','Словения','Slovenia','EU','sl'],
+      ['LT','Литва','Lithuania','EU','lt'],
+      ['LV','Латвия','Latvia','EU','lv'],
+      ['EE','Эстония','Estonia','EU','et'],
+      ['MD','Молдова','Moldova','EU','ro'],
+      ['AL','Албания','Albania','EU','sq'],
+      ['BA','Босния ва Ҳерсеговина','Bosnia and Herzegovina','EU','bs'],
+      ['MK','Мақдунияи Шимолӣ','North Macedonia','EU','mk'],
+      ['ME','Черногория','Montenegro','EU','sr'],
+      ['IS','Исландия','Iceland','EU','is'],
+      ['LU','Люксембург','Luxembourg','EU','fr'],
+      ['MT','Малта','Malta','EU','mt'],
+      ['CY','Кипр','Cyprus','EU','el'],
+      ['AD','Андорра','Andorra','EU','ca'],
+      ['MC','Монако','Monaco','EU','fr'],
+      ['LI','Лихтенштейн','Liechtenstein','EU','de'],
+      ['SM','Сан-Марино','San Marino','EU','it'],
+      ['VA','Ватикан','Vatican City','EU','it'],
+      // Middle East (ME)
+      ['TR','Туркия','Turkey','ME','tr'],
+      ['AE','АМА (Дубай)','United Arab Emirates','ME','ar'],
+      ['IR','Эрон','Iran','ME','fa'],
+      ['SA','Арабистони Саудӣ','Saudi Arabia','ME','ar'],
+      ['QA','Қатар','Qatar','ME','ar'],
+      ['KW','Кувайт','Kuwait','ME','ar'],
+      ['OM','Умон','Oman','ME','ar'],
+      ['BH','Баҳрайн','Bahrain','ME','ar'],
+      ['IQ','Ироқ','Iraq','ME','ar'],
+      ['JO','Урдун','Jordan','ME','ar'],
+      ['LB','Лубнон','Lebanon','ME','ar'],
+      ['SY','Сурия','Syria','ME','ar'],
+      ['YE','Яман','Yemen','ME','ar'],
+      ['IL','Исроил','Israel','ME','he'],
+      ['PS','Фаластин','Palestine','ME','ar'],
+      // Asia (AS)
+      ['AF','Афғонистон','Afghanistan','AS','fa'],
+      ['JP','Ҷопон','Japan','AS','ja'],
+      ['KR','Кореяи Ҷанубӣ','South Korea','AS','ko'],
+      ['CN','Чин','China','AS','zh'],
+      ['IN','Ҳиндустон','India','AS','hi'],
+      ['PK','Покистон','Pakistan','AS','ur'],
+      ['ID','Индонезия','Indonesia','AS','id'],
+      ['MY','Малайзия','Malaysia','AS','ms'],
+      ['TH','Таиланд','Thailand','AS','th'],
+      ['VN','Ветнам','Vietnam','AS','vi'],
+      ['PH','Филиппин','Philippines','AS','tl'],
+      ['SG','Сингапур','Singapore','AS','en'],
+      ['BD','Бангладеш','Bangladesh','AS','bn'],
+      ['AZ','Озарбойҷон','Azerbaijan','AS','az'],
+      ['GE','Гурҷистон','Georgia','AS','ka'],
+      ['AM','Арманистон','Armenia','AS','hy'],
+      ['MN','Муғулистон','Mongolia','AS','mn'],
+      ['NP','Непал','Nepal','AS','ne'],
+      ['LK','Шри-Ланка','Sri Lanka','AS','si'],
+      ['MM','Мянма','Myanmar','AS','my'],
+      ['KH','Камбоҷа','Cambodia','AS','km'],
+      ['LA','Лаос','Laos','AS','lo'],
+      ['BN','Бруней','Brunei','AS','ms'],
+      ['MV','Малдив','Maldives','AS','dv'],
+      ['BT','Бутан','Bhutan','AS','dz'],
+      ['TL','Тимори Шарқӣ','Timor-Leste','AS','pt'],
+      ['KP','Кореяи Шимолӣ','North Korea','AS','ko'],
+      // Americas (AM)
+      ['US','ИМА','United States','AM','en'],
+      ['CA','Канада','Canada','AM','en'],
+      ['BR','Бразилия','Brazil','AM','pt'],
+      ['MX','Мексика','Mexico','AM','es'],
+      ['AR','Аргентина','Argentina','AM','es'],
+      ['CO','Колумбия','Colombia','AM','es'],
+      ['CL','Чили','Chile','AM','es'],
+      ['PE','Перу','Peru','AM','es'],
+      ['VE','Венесуэла','Venezuela','AM','es'],
+      ['EC','Эквадор','Ecuador','AM','es'],
+      ['BO','Боливия','Bolivia','AM','es'],
+      ['PY','Парагвай','Paraguay','AM','es'],
+      ['UY','Уругвай','Uruguay','AM','es'],
+      ['CU','Куба','Cuba','AM','es'],
+      ['DO','Ҷумҳурии Доминикан','Dominican Republic','AM','es'],
+      ['GT','Гватемала','Guatemala','AM','es'],
+      ['HN','Гондурас','Honduras','AM','es'],
+      ['SV','Салвадор','El Salvador','AM','es'],
+      ['NI','Никарагуа','Nicaragua','AM','es'],
+      ['CR','Коста-Рика','Costa Rica','AM','es'],
+      ['PA','Панама','Panama','AM','es'],
+      ['JM','Ямайка','Jamaica','AM','en'],
+      ['HT','Гаити','Haiti','AM','fr'],
+      ['TT','Тринидад ва Тобаго','Trinidad and Tobago','AM','en'],
+      ['BS','Багама','Bahamas','AM','en'],
+      ['BB','Барбадос','Barbados','AM','en'],
+      ['BZ','Белиз','Belize','AM','en'],
+      ['GY','Гайана','Guyana','AM','en'],
+      ['SR','Суринам','Suriname','AM','nl'],
+      ['AG','Антигуа ва Барбуда','Antigua and Barbuda','AM','en'],
+      ['DM','Доминика','Dominica','AM','en'],
+      ['GD','Гренада','Grenada','AM','en'],
+      ['KN','Сент-Китс ва Невис','Saint Kitts and Nevis','AM','en'],
+      ['LC','Сент-Люсия','Saint Lucia','AM','en'],
+      ['VC','Сент-Винсент ва Гренадин','Saint Vincent and the Grenadines','AM','en'],
+      // Africa (AF)
+      ['EG','Миср','Egypt','AF','ar'],
+      ['MA','Марокаш','Morocco','AF','ar'],
+      ['DZ','Алҷазоир','Algeria','AF','ar'],
+      ['TN','Тунис','Tunisia','AF','ar'],
+      ['LY','Либия','Libya','AF','ar'],
+      ['ZA','Африқои Ҷанубӣ','South Africa','AF','en'],
+      ['NG','Нигерия','Nigeria','AF','en'],
+      ['KE','Кения','Kenya','AF','sw'],
+      ['ET','Эфиопия','Ethiopia','AF','am'],
+      ['GH','Гана','Ghana','AF','en'],
+      ['TZ','Танзания','Tanzania','AF','sw'],
+      ['UG','Уганда','Uganda','AF','en'],
+      ['SD','Судон','Sudan','AF','ar'],
+      ['SN','Сенегал','Senegal','AF','fr'],
+      ['CI','Кот-д\'Ивуар','Ivory Coast','AF','fr'],
+      ['CM','Камерун','Cameroon','AF','fr'],
+      ['AO','Ангола','Angola','AF','pt'],
+      ['MZ','Мозамбик','Mozambique','AF','pt'],
+      ['MG','Мадагаскар','Madagascar','AF','fr'],
+      ['ZW','Зимбабве','Zimbabwe','AF','en'],
+      ['ZM','Замбия','Zambia','AF','en'],
+      ['CD','Конго (Киншаса)','DR Congo','AF','fr'],
+      ['CG','Конго (Браззавил)','Republic of the Congo','AF','fr'],
+      ['RW','Руанда','Rwanda','AF','rw'],
+      ['BI','Бурунди','Burundi','AF','fr'],
+      ['SO','Сомалӣ','Somalia','AF','so'],
+      ['DJ','Ҷибутӣ','Djibouti','AF','fr'],
+      ['ER','Эритрея','Eritrea','AF','ti'],
+      ['SS','Судони Ҷанубӣ','South Sudan','AF','en'],
+      ['ML','Мали','Mali','AF','fr'],
+      ['NE','Нигер','Niger','AF','fr'],
+      ['TD','Чад','Chad','AF','fr'],
+      ['BF','Буркина-Фасо','Burkina Faso','AF','fr'],
+      ['GN','Гвинея','Guinea','AF','fr'],
+      ['BJ','Бенин','Benin','AF','fr'],
+      ['TG','Того','Togo','AF','fr'],
+      ['SL','Сьерра-Леоне','Sierra Leone','AF','en'],
+      ['LR','Либерия','Liberia','AF','en'],
+      ['MR','Мавритания','Mauritania','AF','ar'],
+      ['GM','Гамбия','Gambia','AF','en'],
+      ['GW','Гвинея-Бисау','Guinea-Bissau','AF','pt'],
+      ['GA','Габон','Gabon','AF','fr'],
+      ['GQ','Гвинеяи Экваторӣ','Equatorial Guinea','AF','es'],
+      ['CF','Ҷумҳурии Африқои Марказӣ','Central African Republic','AF','fr'],
+      ['NA','Намибия','Namibia','AF','en'],
+      ['BW','Ботсвана','Botswana','AF','en'],
+      ['LS','Лесото','Lesotho','AF','en'],
+      ['SZ','Эсватинӣ','Eswatini','AF','en'],
+      ['MW','Малави','Malawi','AF','en'],
+      ['MU','Маврикий','Mauritius','AF','en'],
+      ['SC','Сейшел','Seychelles','AF','en'],
+      ['KM','Комор','Comoros','AF','ar'],
+      ['CV','Кабо-Верде','Cabo Verde','AF','pt'],
+      ['ST','Сан-Томе ва Принсипи','Sao Tome and Principe','AF','pt'],
+      // Oceania (OC)
+      ['AU','Австралия','Australia','OC','en'],
+      ['NZ','Зеландияи Нав','New Zealand','OC','en'],
+      ['PG','Папуа Гвинеяи Нав','Papua New Guinea','OC','en'],
+      ['FJ','Фиҷи','Fiji','OC','en'],
+      ['SB','Ҷазираҳои Соломон','Solomon Islands','OC','en'],
+      ['VU','Вануату','Vanuatu','OC','en'],
+      ['WS','Самоа','Samoa','OC','en'],
+      ['TO','Тонга','Tonga','OC','en'],
+      ['KI','Кирибати','Kiribati','OC','en'],
+      ['FM','Микронезия','Micronesia','OC','en'],
+      ['MH','Ҷазираҳои Маршалл','Marshall Islands','OC','en'],
+      ['PW','Палау','Palau','OC','en'],
+      ['TV','Тувалу','Tuvalu','OC','en'],
+      ['NR','Науру','Nauru','OC','en'],
+    ];
+
+    // Countries where YouTube Data API v3 officially supports chart=mostPopular
+    const TRENDING_SUPPORTED = new Set([
+      'AE','AR','AT','AU','AZ','BA','BD','BE','BG','BH','BO','BR','BY','CA','CH','CL','CO','CR','CY','CZ',
+      'DE','DK','DO','DZ','EC','EE','EG','ES','FI','FR','GB','GE','GH','GR','GT','HK','HN','HR','HU','ID',
+      'IE','IL','IN','IQ','IS','IT','JM','JO','JP','KE','KH','KR','KW','KZ','LA','LB','LK','LT','LU','LV',
+      'LY','MA','ME','MK','MN','MT','MX','MY','NG','NI','NL','NO','NP','NZ','OM','PA','PE','PG','PH','PK',
+      'PL','PR','PT','PY','QA','RO','RS','RU','SA','SE','SG','SI','SK','SN','SV','TH','TN','TR','TW','TZ',
+      'UA','UG','US','UY','VE','VN','YE','ZA','ZW'
+    ]);
+
+    const COUNTRY_KEYWORDS = {
+      TJ: {
+        home: 'Тоҷикистон OR Душанбе OR хабарҳои Тоҷикистон OR байтҳои тоҷикӣ',
+        news: 'хабарҳои Тоҷикистон имрӯз OR ахбори Тоҷикистон OR Душанбе хабарҳо',
+        music: 'сурудҳои тоҷикӣ 2026 OR байтҳои тоҷикӣ OR мусиқии тоҷикӣ',
+        daily: 'Душанбе зиндагӣ OR Тоҷикистон блог OR кӯчаҳои Душанбе',
+        sports: 'футболи Тоҷикистон OR варзиш Тоҷикистон OR гуштин',
+        tech: 'технология Тоҷикистон OR телефон нав тоҷикӣ',
+        comedy: 'ҳаҷви тоҷикӣ OR филми тоҷикӣ OR хандаовар тоҷикӣ',
+        suggestions: [
+          'хабарҳои Тоҷикистон имрӯз', 'ахбори Тоҷикистон', 'байтҳои тоҷикӣ',
+          'сурудҳои нави тоҷикӣ 2026', 'Душанбе 2026', 'филми тоҷикӣ',
+          'ҳаҷви тоҷикӣ', 'гуштини миллӣ', 'мусиқии тоҷикӣ', 'Хуҷанд',
+          'бозори Корвон', 'футболи Тоҷикистон', 'қиссаҳои ибратнок'
+        ]
+      },
+      UZ: {
+        home: 'O\'zbekiston yangiliklari OR Toshkent OR o\'zbek qo\'shiqlari 2026',
+        news: 'O\'zbekiston yangiliklari bugun OR tezkor xabarlar',
+        music: 'yangi o\'zbek qo\'shiqlari 2026 OR o\'zbekcha kliplar',
+        daily: 'Toshkent hayoti OR O\'zbekiston vlog',
+        sports: 'O\'zbekiston futboli OR sport yangiliklari',
+        tech: 'texnologiya yangiliklari o\'zbek tilida',
+        comedy: 'o\'zbek komediya OR kulgili videolar',
+        suggestions: ['O\'zbekiston yangiliklari bugun', 'Toshkent', 'yangi o\'zbek qo\'shiqlari', 'o\'zbek kino', 'tezkor xabarlar']
+      },
+      ES: {
+        home: 'noticias España hoy OR Madrid vlog OR música española 2026',
+        news: 'noticias España hoy última hora',
+        music: 'música española 2026 éxitos',
+        daily: 'vida en Madrid Barcelona vlog',
+        sports: 'La Liga fútbol España hoy',
+        tech: 'tecnología noticias España',
+        comedy: 'humor español comedia',
+        suggestions: ['noticias España hoy', 'Madrid en vivo', 'La Liga resumen', 'música española', 'Barcelona vlog']
+      },
+      TR: {
+        home: 'son dakika haberleri bugün OR İstanbul vlog OR türkçe müzik 2026',
+        news: 'son dakika haberleri Türkiye bugün',
+        music: 'türkçe pop müzik 2026',
+        daily: 'İstanbul sokakları günlük hayat',
+        sports: 'Süper Lig özetler Türkiye',
+        tech: 'teknoloji haberleri Türkiye',
+        comedy: 'komik videolar Türkiye',
+        suggestions: ['son dakika haberleri', 'İstanbul vlog', 'türkçe müzik 2026', 'Süper Lig', 'Ankara']
+      },
+      US: {
+        home: 'USA news today OR New York walk OR trending America',
+        news: 'breaking news USA today',
+        music: 'top hits USA music 2026',
+        daily: 'day in the life New York vlog',
+        sports: 'NBA NFL highlights today',
+        tech: 'AI technology news USA',
+        comedy: 'stand up comedy USA',
+        suggestions: ['breaking news today', 'New York walk 4K', 'AI technology', 'NBA highlights', 'music hits 2026']
+      },
+      DE: {
+        home: 'Nachrichten Deutschland heute OR Berlin Vlog',
+        news: 'Tagesschau Nachrichten heute Deutschland',
+        music: 'Deutschrap Pop Musik 2026',
+        daily: 'Alltag in Deutschland Berlin',
+        sports: 'Bundesliga Highlights heute',
+        tech: 'Technik Neuheiten Deutschland',
+        comedy: 'Comedy Deutschland',
+        suggestions: ['Nachrichten heute', 'Berlin 4K', 'Bundesliga', 'Musik Deutschland', 'Technik']
+      },
+      RU: {
+        home: 'новости сегодня OR Москва влог OR музыка 2026',
+        news: 'главные новости сегодня',
+        music: 'новинки музыки 2026',
+        daily: 'жизнь в Москве влог',
+        sports: 'футбол спорт новости сегодня',
+        tech: 'технологии обзоры 2026',
+        comedy: 'юмор комедия',
+        suggestions: ['новости сегодня', 'Москва 4K', 'музыка 2026', 'технологии', 'спорт']
+      },
+      JP: {
+        home: '日本 ニュース 今日 OR 東京 散歩 4K',
+        news: '日本 最新ニュース 今日',
+        music: 'J-POP 最新ヒット曲 2026',
+        daily: '東京 日常 Vlog',
+        sports: '日本 スポーツ ハイライト',
+        tech: '日本 テクノロジー 最新',
+        comedy: 'お笑い 日本',
+        suggestions: ['日本 ニュース 今日', '東京 4K', 'J-POP 2026', 'アニメ', '渋谷']
+      },
+      KR: {
+        home: '한국 뉴스 오늘 OR 서울 브이로그',
+        news: '오늘의 주요 뉴스 한국',
+        music: 'K-POP 최신곡 2026',
+        daily: '서울 일상 브이로그',
+        sports: '한국 스포츠 하이라이트',
+        tech: '한국 IT 테크 뉴스',
+        comedy: '한국 예능 웃긴영상',
+        suggestions: ['한국 뉴스 오늘', '서울 브이로그', 'K-POP 2026', '강남', '먹방']
+      }
+    };
+
+    const COUNTRIES = RAW_COUNTRIES.map(([code, name, enName, region, lang]) => {
+      const kw = COUNTRY_KEYWORDS[code];
+      return {
+        code,
+        name,
+        enName,
+        region,
+        lang,
+        flag: isoToFlag(code),
+        homeQuery: kw ? kw.home : `${enName} news today OR ${enName} vlog`,
+        newsQuery: kw ? kw.news : `${enName} breaking news today`,
+        musicQuery: kw ? kw.music : `${enName} top music 2026`,
+        dailyQuery: kw ? kw.daily : `${enName} daily life street vlog`,
+        sportsQuery: kw ? kw.sports : `${enName} sports highlights today`,
+        techQuery: kw ? kw.tech : `${enName} technology news`,
+        comedyQuery: kw ? kw.comedy : `${enName} comedy entertainment`,
+        suggestions: kw ? kw.suggestions : [
+          `${enName} news today`,
+          `${enName} vlog 4K`,
+          `${enName} music 2026`,
+          `${enName} travel`,
+          `${enName} sports`
+        ]
+      };
+    });
+
+    const CONTINENTS = [
+      { id: 'ALL', label: 'Ҳама (195)' },
+      { id: 'CA', label: 'Осиёи Марказӣ' },
+      { id: 'EU', label: 'Аврупо' },
+      { id: 'AS', label: 'Осиё' },
+      { id: 'ME', label: 'Шарқи Наздик' },
+      { id: 'AM', label: 'Амрико' },
+      { id: 'AF', label: 'Африқо' },
+      { id: 'OC', label: 'Уқёнусия' },
+    ];
+
+    const CATEGORIES = [
+      { id: 'home', label: 'Ҳама' },
+      { id: 'news', label: 'Хабарҳо ва сиёсат' },
+      { id: 'music', label: 'Мусиқӣ' },
+      { id: 'daily', label: 'Зиндагии рӯзмарра' },
+      { id: 'sports', label: 'Варзиш' },
+      { id: 'tech', label: 'Технология' },
+      { id: 'comedy', label: 'Филм ва ҳаҷв' },
+      { id: 'shorts', label: 'Видеоҳои кӯтоҳ' },
+    ];
+
+    // Demo Videos (Only shown when NO YouTube API key is configured)
+    const DEMO_POOL = [
+      {
+        id: 'aqz-KE-bpKQ',
+        title: 'Сайри 4K дар кӯчаҳои марказӣ ва зиндагии рӯзмарраи мардум',
+        channel: 'World Street Walk 4K',
+        views: '2450000',
+        likes: '84200',
+        duration: 'PT9M56S',
+        publishedAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
+        description: 'Намунаи видео дар ҳолати Демо. Барои дидани видеоҳои 100% воқеии ин давлат, калиди ройгони YouTube API-ро дар танзимот (⚙️) ворид кунед.'
+      },
+      {
+        id: 'ysz5S6PUM-U',
+        title: 'Хулосаи хабарҳои муҳими имрӯз ва рӯйдодҳои охирин',
+        channel: 'Global News Live',
+        views: '612000',
+        likes: '19400',
+        duration: 'PT14M22S',
+        publishedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+        description: 'Ҳолати намоишӣ (Demo Mode). Пас аз пайваст кардани YouTube Data API v3, ин видеоҳо пурра нест шуда, хабарҳои воқеии ҳамон давлат мебароянд.'
+      },
+      {
+        id: 'M7lc1UVf-VE',
+        title: 'Технологияҳои нав, фарҳанг ва сурудҳои машҳури рӯз',
+        channel: 'Media Channel HD',
+        views: '1820000',
+        likes: '63000',
+        duration: 'PT12M18S',
+        publishedAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
+        description: 'Видеои намунавӣ барои санҷиши плеери AZIZZODA COMPANY.'
+      },
+      {
+        id: 'ScMzIvxBSi4',
+        title: 'Лаҳзаҳои беҳтарини варзиш ва чорабиниҳои фарҳангии имрӯз',
+        channel: 'Sports & Culture TV',
+        views: '940000',
+        likes: '31200',
+        duration: 'PT11M05S',
+        publishedAt: new Date(Date.now() - 15 * 3600 * 1000).toISOString(),
+        description: 'Видеои намунавӣ дар ҳолати Демо.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      apiKey: localStorage.getItem('az_yt_api_key') || '',
+      country: localStorage.getItem('az_yt_country') || 'TJ',
+      pinnedCountries: JSON.parse(localStorage.getItem('az_yt_pinned') || '["TJ","ES","US","TR","RU","DE","JP","UZ"]'),
+      activeSection: 'home', // 'home' | 'news' | 'trending' | 'saved'
+      category: 'home',
+      searchQuery: '',
+      timeFilter: 'all',
+      orderFilter: 'relevance',
+      videos: [],
+      nextPageToken: '',
+      isLoading: false,
+      bookmarks: JSON.parse(localStorage.getItem('az_yt_bookmarks') || '[]'),
+      searchHistory: JSON.parse(localStorage.getItem('az_yt_search_history') || '[]'),
+      currentVideo: null,
+      relatedVideos: [],
+      relatedNextToken: '',
+      acItems: [],
+      acIndex: -1,
+      selectedContinent: 'ALL',
+      sidebarCollapsed: false,
+    };
+
+    // =========================================================================
+    // 3. DOM REFERENCES
+    // =========================================================================
+    const el = {
+      introSplash: document.getElementById('intro-splash'),
+      skipIntroBtn: document.getElementById('skip-intro-btn'),
+      sidebarToggleBtn: document.getElementById('sidebar-toggle-btn'),
+      desktopSidebar: document.getElementById('desktop-sidebar'),
+      sidebarNav: document.getElementById('sidebar-nav'),
+      sidebarPinnedCountries: document.getElementById('sidebar-pinned-countries'),
+      mobileBottomNav: document.getElementById('mobile-bottom-nav'),
+
+      logoHomeBtn: document.getElementById('logo-home-btn'),
+      logoCountrySup: document.getElementById('logo-country-sup'),
+      openCountryBtn: document.getElementById('open-country-btn'),
+      headerFlag: document.getElementById('header-flag'),
+      headerCountryName: document.getElementById('header-country-name'),
+      openSettingsBtn: document.getElementById('open-settings-btn'),
+      apiStatusDot: document.getElementById('api-status-dot'),
+
+      searchForm: document.getElementById('search-form'),
+      searchInput: document.getElementById('search-input'),
+      clearSearchBtn: document.getElementById('clear-search-btn'),
+      acDropdown: document.getElementById('autocomplete-dropdown'),
+
+      feedView: document.getElementById('feed-view'),
+      categoryChips: document.getElementById('category-chips'),
+      feedHeading: document.getElementById('feed-heading'),
+      modePill: document.getElementById('mode-pill'),
+      bannerApiBtn: document.getElementById('banner-api-btn'),
+      refreshBtn: document.getElementById('refresh-btn'),
+      searchFiltersBar: document.getElementById('search-filters-bar'),
+      filterTime: document.getElementById('filter-time'),
+      filterOrder: document.getElementById('filter-order'),
+      exitSearchBtn: document.getElementById('exit-search-btn'),
+      errorBox: document.getElementById('error-box'),
+      errorTitle: document.getElementById('error-title'),
+      errorMsg: document.getElementById('error-msg'),
+      videoGrid: document.getElementById('video-grid'),
+      infiniteSentinel: document.getElementById('infinite-sentinel'),
+      loadingMoreSpinner: document.getElementById('loading-more-spinner'),
+      loadMoreBtn: document.getElementById('load-more-btn'),
+
+      // Watch View
+      watchView: document.getElementById('watch-view'),
+      backToFeedBtn: document.getElementById('back-to-feed-btn'),
+      watchCountryBadge: document.getElementById('watch-country-badge'),
+      watchIframe: document.getElementById('watch-iframe'),
+      watchTitle: document.getElementById('watch-title'),
+      watchChannelAvatar: document.getElementById('watch-channel-avatar'),
+      watchChannelName: document.getElementById('watch-channel-name'),
+      watchSubscribeBtn: document.getElementById('watch-subscribe-btn'),
+      watchLikeBtn: document.getElementById('watch-like-btn'),
+      watchLikeCount: document.getElementById('watch-like-count'),
+      watchSaveBtn: document.getElementById('watch-save-btn'),
+      watchSaveText: document.getElementById('watch-save-text'),
+      watchShareBtn: document.getElementById('watch-share-btn'),
+      watchYtLink: document.getElementById('watch-yt-link'),
+      watchMetaLine: document.getElementById('watch-meta-line'),
+      watchDescription: document.getElementById('watch-description'),
+      toggleDescBtn: document.getElementById('toggle-desc-btn'),
+      relatedVideosList: document.getElementById('related-videos-list'),
+      loadMoreRelatedBtn: document.getElementById('load-more-related-btn'),
+
+      // Country Modal
+      countryModal: document.getElementById('country-modal'),
+      closeCountryModal: document.getElementById('close-country-modal'),
+      countrySearchInput: document.getElementById('country-search-input'),
+      continentTabs: document.getElementById('continent-tabs'),
+      pinnedCountriesGrid: document.getElementById('pinned-countries-grid'),
+      allCountriesCount: document.getElementById('all-countries-count'),
+      countriesGrid: document.getElementById('countries-grid'),
+
+      // Settings Modal
+      settingsModal: document.getElementById('settings-modal'),
+      closeSettingsModal: document.getElementById('close-settings-modal'),
+      modalApiDot: document.getElementById('modal-api-dot'),
+      apiKeyInput: document.getElementById('api-key-input'),
+      toggleApiEye: document.getElementById('toggle-api-eye'),
+      saveApiBtn: document.getElementById('save-api-btn'),
+      clearApiBtn: document.getElementById('clear-api-btn'),
+
+      toastContainer: document.getElementById('toast-container'),
+    };
+
+    // =========================================================================
+    // 4. HELPERS
+    // =========================================================================
+    function getCountry(code = state.country) {
+      return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatViews(num) {
+      const n = Number(num);
+      if (!n || isNaN(n)) return '';
+      if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+
+    function parseISODuration(iso) {
+      if (!iso) return '';
+      const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (!m) return '';
+      const h = parseInt(m[1] || 0, 10);
+      const min = parseInt(m[2] || 0, 10);
+      const s = parseInt(m[3] || 0, 10);
+      const pad = v => String(v).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(min)}:${pad(s)}` : `${min}:${pad(s)}`;
+    }
+
+    function formatRelativeTime(dateStr) {
+      if (!dateStr) return '';
+      const mins = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
+      if (mins < 1) return 'ҳозир';
+      if (mins < 60) return `${mins} дақиқа пеш`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} соат пеш`;
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return `${days} рӯз пеш`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 5) return `${weeks} ҳафта пеш`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months} моҳ пеш`;
+      return `${Math.floor(days / 365)} сол пеш`;
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'pointer-events-auto px-4 py-2 rounded-full bg-[#272727] border border-white/15 text-white text-xs sm:text-sm font-medium shadow-2xl transition-all duration-300 opacity-0 translate-y-2';
+      t.textContent = msg;
+      el.toastContainer.appendChild(t);
+      requestAnimationFrame(() => t.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => t.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 5. INTRO SPLASH (GUARANTEED NON-BLOCKING)
+    // =========================================================================
+    function initIntroSplash() {
+      let closed = false;
+      const closeSplash = () => {
+        if (closed) return;
+        closed = true;
+        if (el.introSplash) {
+          el.introSplash.classList.add('intro-exit');
+          setTimeout(() => {
+            if (el.introSplash) el.introSplash.style.display = 'none';
+          }, 620);
+        }
+      };
+      if (el.skipIntroBtn) {
+        el.skipIntroBtn.addEventListener('click', closeSplash);
+      }
+      setTimeout(closeSplash, 2400);
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & UI RENDERING
+    // =========================================================================
+    function updateHeaderAndStatus() {
+      const c = getCountry();
+      el.logoCountrySup.textContent = c.code;
+      el.headerFlag.textContent = c.flag;
+      el.headerCountryName.textContent = c.name;
+      el.searchInput.placeholder = `Ҷустуҷӯ дар ${c.name} (${c.flag})...`;
+
+      const isLive = Boolean(state.apiKey);
+      el.apiStatusDot.className = `absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-ytBg ${isLive ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      el.modalApiDot.className = `w-2.5 h-2.5 rounded-full ${isLive ? 'bg-emerald-400' : 'bg-amber-400'}`;
+
+      if (isLive) {
+        el.modePill.textContent = 'YouTube Live API';
+        el.modePill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        el.bannerApiBtn.classList.add('hidden');
+      } else {
+        el.modePill.textContent = 'Ҳолати Демо';
+        el.modePill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        el.bannerApiBtn.classList.remove('hidden');
+      }
+    }
+
+    function renderNavigation() {
+      const navItems = [
+        { id: 'home', label: 'Асосӣ', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />' },
+        { id: 'news', label: 'Хабарҳои имрӯз', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />' },
+        { id: 'trending', label: 'Дар тренд', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />' },
+        { id: 'saved', label: `Нигоҳдошта (${state.bookmarks.length})`, shortLabel: 'Нигоҳдошта', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />' },
+      ];
+
+      // Desktop Sidebar Nav
+      el.sidebarNav.innerHTML = navItems.map(item => {
+        const active = state.activeSection === item.id && !state.searchQuery;
+        return `
+          <button data-nav="${item.id}" class="nav-btn w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm transition ${
+            active ? 'bg-ytHover text-white font-semibold' : 'text-gray-300 hover:bg-ytHover/60'
+          }">
+            <svg class="w-5 h-5 shrink-0 ${active ? 'text-ytRed' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="truncate sidebar-label">${escapeHtml(item.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Desktop Pinned Countries
+      el.sidebarPinnedCountries.innerHTML = state.pinnedCountries.map(code => {
+        const c = getCountry(code);
+        const active = c.code === state.country;
+        return `
+          <button data-pin-code="${c.code}" class="pin-country-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition ${
+            active ? 'bg-ytHover text-white font-semibold' : 'text-gray-300 hover:bg-ytHover/60'
+          }">
+            <span class="text-lg leading-none shrink-0">${c.flag}</span>
+            <span class="truncate sidebar-label">${escapeHtml(c.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Mobile Bottom Nav
+      el.mobileBottomNav.innerHTML = navItems.map(item => {
+        const active = state.activeSection === item.id && !state.searchQuery;
+        return `
+          <button data-nav="${item.id}" class="nav-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] ${
+            active ? 'text-white font-semibold' : 'text-ytMuted'
+          }">
+            <svg class="w-5 h-5 ${active ? 'text-ytRed' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="truncate max-w-[74px]">${escapeHtml(item.shortLabel || item.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = btn.dataset.nav;
+          state.activeSection = sec;
+          state.searchQuery = '';
+          el.searchInput.value = '';
+          el.clearSearchBtn.classList.add('hidden');
+          el.searchFiltersBar.classList.add('hidden');
+          if (sec === 'news') state.category = 'news';
+          else if (sec === 'home' || sec === 'trending') state.category = 'home';
+          showFeedView();
+          renderNavigation();
+          renderCategoryChips();
+          if (sec === 'saved') {
+            renderSavedVideos();
+          } else {
+            loadVideos(true);
+          }
+        });
+      });
+
+      document.querySelectorAll('.pin-country-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectCountry(btn.dataset.pinCode));
+      });
+    }
+
+    function renderCategoryChips() {
+      el.categoryChips.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeSection !== 'saved' && !state.searchQuery && state.category === cat.id;
+        return `
+          <button data-cat="${cat.id}" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+            active
+              ? 'bg-white text-black font-semibold'
+              : 'bg-ytHover hover:bg-[#383838] text-white'
+          }">
+            ${escapeHtml(cat.label)}
+          </button>
+        `;
+      }).join('');
+
+      el.categoryChips.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          state.activeSection = btn.dataset.cat === 'news' ? 'news' : 'home';
+          state.searchQuery = '';
+          el.searchInput.value = '';
+          el.clearSearchBtn.classList.add('hidden');
+          el.searchFiltersBar.classList.add('hidden');
+          renderNavigation();
+          renderCategoryChips();
+          loadVideos(true);
+        });
+      });
+    }
+
+    function renderSkeletons(count = 8, append = false) {
+      const html = Array.from({ length: count }).map(() => `
+        <div class="space-y-2.5">
+          <div class="aspect-video rounded-xl skeleton"></div>
+          <div class="flex gap-3">
+            <div class="w-9 h-9 rounded-full skeleton shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 rounded skeleton w-11/12"></div>
+              <div class="h-3.5 rounded skeleton w-2/3"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      if (append) el.videoGrid.insertAdjacentHTML('beforeend', html);
+      else el.videoGrid.innerHTML = html;
+    }
+
+    function renderVideoCards(videos, append = false) {
+      if (!append && !videos.length) {
+        el.videoGrid.innerHTML = `
+          <div class="col-span-full py-16 text-center space-y-2">
+            <div class="text-4xl">📺</div>
+            <div class="text-base font-semibold text-white">Ягон видео ёфт нашуд</div>
+            <p class="text-xs sm:text-sm text-ytMuted">Калимаи дигарро санҷед ё давлатро иваз намоед.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = videos.map(v => {
+        const thumb = v.thumbnail || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+        const dur = parseISODuration(v.duration);
+        const rel = formatRelativeTime(v.publishedAt);
+        const views = v.views ? `${formatViews(v.views)} тамошо` : '';
+        const initial = (v.channel || 'A').charAt(0).toUpperCase();
+
+        return `
+          <article data-vid="${escapeHtml(v.id)}" class="yt-card group cursor-pointer flex flex-col">
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-ytSurface">
+              <img
+                src="${escapeHtml(thumb)}"
+                alt="${escapeHtml(v.title)}"
+                loading="lazy"
+                onerror="this.src='https://placehold.co/640x360/181818/aaaaaa?text=YouTube'"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              ${dur ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-[11px] font-semibold text-white">${dur}</span>` : ''}
+            </div>
+            <div class="pt-3 flex gap-3 items-start">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#2b2b2b] to-[#1a1a1a] border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5">
+                ${escapeHtml(initial)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm sm:text-[15px] font-medium text-white group-hover:text-white line-clamp-2 leading-snug">
+                  ${escapeHtml(v.title)}
+                </h3>
+                <div class="text-xs text-ytMuted hover:text-gray-200 truncate mt-1">${escapeHtml(v.channel)}</div>
+                <div class="text-xs text-ytMuted flex items-center gap-1 mt-0.5">
+                  ${views ? `<span>${views}</span>` : ''}
+                  ${views && rel ? `<span>•</span>` : ''}
+                  ${rel ? `<span>${rel}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (append) {
+        el.videoGrid.insertAdjacentHTML('beforeend', cardsHtml);
+      } else {
+        el.videoGrid.innerHTML = cardsHtml;
+      }
+
+      el.videoGrid.querySelectorAll('.yt-card').forEach(card => {
+        if (card.dataset.bound) return;
+        card.dataset.bound = '1';
+        card.addEventListener('click', () => {
+          const vid = card.dataset.vid;
+          const found = state.videos.find(x => x.id === vid) || state.bookmarks.find(x => x.id === vid);
+          if (found) openWatchView(found);
+        });
+      });
+    }
+
+    function renderSavedVideos() {
+      const c = getCountry();
+      el.feedHeading.innerHTML = `<span>🔖 Видеоҳои нигоҳдошташуда (${state.bookmarks.length})</span>`;
+      el.loadMoreBtn.classList.add('hidden');
+      el.errorBox.classList.add('hidden');
+      state.videos = [...state.bookmarks];
+      renderVideoCards(state.bookmarks, false);
+    }
+
+    // =========================================================================
+    // 7. LIVE YOUTUBE API v3 & DEMO DATA LOADER (WITH INFINITE SCROLL)
+    // =========================================================================
+    function getPublishedAfter(tf) {
+      const now = Date.now();
+      if (tf === 'today') return new Date(now - 36 * 3600 * 1000).toISOString();
+      if (tf === 'week') return new Date(now - 7 * 24 * 3600 * 1000).toISOString();
+      if (tf === 'month') return new Date(now - 30 * 24 * 3600 * 1000).toISOString();
+      return '';
+    }
+
+    function normalizeApiVideo(item) {
+      const sn = item.snippet || {};
+      const st = item.statistics || {};
+      const cd = item.contentDetails || {};
+      return {
+        id: item.id,
+        title: sn.title || 'Бе ном',
+        channel: sn.channelTitle || 'Канали YouTube',
+        thumbnail: sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`,
+        views: st.viewCount || '',
+        likes: st.likeCount || '',
+        duration: cd.duration || '',
+        publishedAt: sn.publishedAt || '',
+        description: sn.description || '',
+      };
+    }
+
+    async function fetchYouTubePage(pageToken = '') {
+      const key = encodeURIComponent(state.apiKey.trim());
+      const c = getCountry();
+      const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+
+      // Use Trending endpoint ONLY when user explicitly chose "Дар тренд" AND country supports it
+      if (state.activeSection === 'trending' && !state.searchQuery && TRENDING_SUPPORTED.has(c.code)) {
+        const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&chart=mostPopular&regionCode=${c.code}&maxResults=16${pageParam}&key=${key}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Хатогии API (${res.status})`);
+        return {
+          items: (data.items || []).map(normalizeApiVideo),
+          nextPageToken: data.nextPageToken || '',
+        };
+      }
+
+      // Otherwise use localized Search API so EVERY single one of the 195 countries works 100%!
+      let q = state.searchQuery;
+      let order = state.orderFilter;
+      let publishedAfter = getPublishedAfter(state.timeFilter);
+      let durationParam = '';
+
+      if (!q) {
+        if (state.activeSection === 'news' || state.category === 'news') {
+          q = c.newsQuery;
+          order = 'date';
+        } else if (state.category === 'music') {
+          q = c.musicQuery;
+        } else if (state.category === 'daily') {
+          q = c.dailyQuery;
+        } else if (state.category === 'sports') {
+          q = c.sportsQuery;
+        } else if (state.category === 'tech') {
+          q = c.techQuery;
+        } else if (state.category === 'comedy') {
+          q = c.comedyQuery;
+        } else if (state.category === 'shorts') {
+          q = c.homeQuery;
+          durationParam = '&videoDuration=short';
+        } else {
+          q = c.homeQuery;
+        }
+      }
+
+      const pubParam = publishedAfter ? `&publishedAfter=${encodeURIComponent(publishedAfter)}` : '';
+      const langParam = c.lang ? `&relevanceLanguage=${encodeURIComponent(c.lang)}` : '';
+      const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&regionCode=${c.code}${langParam}&q=${encodeURIComponent(q)}&maxResults=16&order=${order}${durationParam}${pubParam}${pageParam}&key=${key}`;
+
+      const sRes = await fetch(searchUrl);
+      const sData = await sRes.json();
+      if (!sRes.ok) throw new Error(sData?.error?.message || `Хатогии API (${sRes.status})`);
+
+      const ids = (sData.items || []).map(i => i.id?.videoId).filter(Boolean);
+      if (!ids.length) return { items: [], nextPageToken: '' };
+
+      const dUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${ids.join(',')}&key=${key}`;
+      const dRes = await fetch(dUrl);
+      const dData = await dRes.json();
+      if (!dRes.ok) throw new Error(dData?.error?.message || `Хатогии API (${dRes.status})`);
+
+      return {
+        items: (dData.items || []).map(normalizeApiVideo),
+        nextPageToken: sData.nextPageToken || '',
+      };
+    }
+
+    function generateDemoBatch(batchNum = 1) {
+      const c = getCountry();
+      const topics = [
+        `Хабарҳои имрӯзи ${c.name}`,
+        `Кӯчаҳо ва зиндагии рӯзмарраи ${c.name}`,
+        `Сурудҳо ва фарҳанги ${c.name}`,
+        `Варзиш ва рӯйдодҳои ${c.name}`
+      ];
+      return DEMO_POOL.map((item, idx) => ({
+        ...item,
+        id: item.id,
+        title: `${c.flag} ${topics[idx % topics.length]} — Намуна #${(batchNum - 1) * 4 + idx + 1}`,
+        channel: `${c.name} Media`,
+      }));
+    }
+
+    async function loadVideos(reset = true) {
+      if (state.isLoading) return;
+      if (state.activeSection === 'saved') {
+        renderSavedVideos();
+        return;
+      }
+
+      state.isLoading = true;
+      el.errorBox.classList.add('hidden');
+      const c = getCountry();
+
+      if (reset) {
+        state.videos = [];
+        state.nextPageToken = '';
+        const catObj = CATEGORIES.find(x => x.id === state.category);
+        const label = state.searchQuery
+          ? `Ҷустуҷӯ: «${state.searchQuery}»`
+          : (state.activeSection === 'trending' ? 'Дар тренд' : (catObj ? catObj.label : 'Асосӣ'));
+        el.feedHeading.innerHTML = `<span>${c.flag} ${escapeHtml(c.name)} — ${escapeHtml(label)}</span>`;
+        renderSkeletons(8, false);
+        el.loadMoreBtn.classList.add('hidden');
+      } else {
+        el.loadingMoreSpinner.classList.remove('hidden');
+        el.loadMoreBtn.classList.add('hidden');
+      }
+
+      // If NO API key -> Demo Mode
+      if (!state.apiKey) {
+        setTimeout(() => {
+          const batchNum = Math.floor(state.videos.length / 4) + 1;
+          const batch = generateDemoBatch(batchNum);
+          state.videos = reset ? batch : [...state.videos, ...batch];
+          state.nextPageToken = batchNum < 6 ? `demo_page_${batchNum + 1}` : '';
+          renderVideoCards(batch, !reset);
+          el.loadingMoreSpinner.classList.add('hidden');
+          el.loadMoreBtn.classList.toggle('hidden', !state.nextPageToken);
+          state.isLoading = false;
+        }, 240);
+        return;
+      }
+
+      // Live YouTube Data API v3 Mode (100% real videos, NO demo videos!)
+      try {
+        const { items, nextPageToken } = await fetchYouTubePage(reset ? '' : state.nextPageToken);
+        state.videos = reset ? items : [...state.videos, ...items];
+        state.nextPageToken = nextPageToken;
+        renderVideoCards(items, !reset);
+        el.loadMoreBtn.classList.toggle('hidden', !nextPageToken);
+      } catch (err) {
+        el.errorTitle.textContent = 'Хатогии пайвастшавӣ ба YouTube API';
+        el.errorMsg.textContent = err.message;
+        el.errorBox.classList.remove('hidden');
+        if (reset) el.videoGrid.innerHTML = '';
+      } finally {
+        el.loadingMoreSpinner.classList.add('hidden');
+        state.isLoading = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. LIVE COUNTRY-AWARE AUTOCOMPLETE (WORKS ON 1st LETTER!)
+    // =========================================================================
+    function fetchYouTubeSuggestions(query) {
+      return new Promise(resolve => {
+        const c = getCountry();
+        const cbName = 'yt_ac_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+
+        const cleanup = () => {
+          if (done) return;
+          done = true;
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        window[cbName] = data => {
+          cleanup();
+          try {
+            const list = Array.isArray(data?.[1]) ? data[1].map(item => item[0]) : [];
+            resolve(list);
+          } catch {
+            resolve([]);
+          }
+        };
+
+        script.onerror = () => {
+          cleanup();
+          resolve([]);
+        };
+
+        setTimeout(() => {
+          if (!done) {
+            cleanup();
+            resolve([]);
+          }
+        }, 1800);
+
+        script.src = `https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&gl=${encodeURIComponent(c.code)}&hl=${encodeURIComponent(c.lang || 'en')}&q=${encodeURIComponent(query)}&callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    function renderAutocompleteList(items, isLoadingLive = false) {
+      state.acItems = items.slice(0, 10);
+      if (!state.acItems.length) {
+        el.acDropdown.classList.add('hidden');
+        return;
+      }
+
+      const c = getCountry();
+      const headerHtml = `
+        <div class="px-4 py-1.5 text-[11px] font-medium text-ytMuted flex items-center justify-between border-b border-white/[0.06] mb-1">
+          <span>Пешниҳодҳо барои ${c.flag} ${escapeHtml(c.name)}</span>
+          ${isLoadingLive ? '<span class="text-ytGold animate-pulse">Ҷустуҷӯи зинда...</span>' : ''}
+        </div>
+      `;
+
+      el.acDropdown.innerHTML = headerHtml + state.acItems.map((item, idx) => `
+        <div data-ac-idx="${idx}" class="ac-item flex items-center justify-between px-4 py-2.5 hover:bg-[#303030] cursor-pointer text-sm text-white">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            ${item.type === 'history'
+              ? '<svg class="w-4 h-4 text-ytMuted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+              : '<svg class="w-4 h-4 text-ytMuted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>'
+            }
+            <span class="truncate">${escapeHtml(item.text)}</span>
+          </div>
+          ${item.type === 'history' ? `<button type="button" data-del-hist="${escapeHtml(item.text)}" class="text-xs text-blue-400 hover:underline ml-2 shrink-0">Нест</button>` : ''}
+        </div>
+      `).join('');
+
+      el.acDropdown.classList.remove('hidden');
+
+      el.acDropdown.querySelectorAll('.ac-item').forEach(row => {
+        row.addEventListener('mousedown', e => {
+          if (e.target.dataset.delHist) {
+            e.stopPropagation();
+            state.searchHistory = state.searchHistory.filter(h => h !== e.target.dataset.delHist);
+            localStorage.setItem('az_yt_search_history', JSON.stringify(state.searchHistory));
+            updateAutocomplete();
+            return;
+          }
+          const item = state.acItems[Number(row.dataset.acIdx)];
+          if (item) executeSearch(item.text);
+        });
+      });
+    }
+
+    let acRequestId = 0;
+    async function updateAutocomplete() {
+      const q = el.searchInput.value.trim();
+      const c = getCountry();
+      state.acIndex = -1;
+      const reqId = ++acRequestId;
+
+      let instantItems = [];
+      if (!q) {
+        state.searchHistory.slice(0, 5).forEach(h => instantItems.push({ text: h, type: 'history' }));
+        c.suggestions.forEach(s => {
+          if (!instantItems.some(i => i.text.toLowerCase() === s.toLowerCase())) {
+            instantItems.push({ text: s, type: 'suggest' });
+          }
+        });
+        renderAutocompleteList(instantItems, false);
+        return;
+      }
+
+      const qLower = q.toLowerCase();
+      state.searchHistory
+        .filter(h => h.toLowerCase().includes(qLower))
+        .slice(0, 3)
+        .forEach(h => instantItems.push({ text: h, type: 'history' }));
+
+      c.suggestions
+        .filter(s => s.toLowerCase().includes(qLower))
+        .forEach(s => {
+          if (!instantItems.some(i => i.text.toLowerCase() === s.toLowerCase())) {
+            instantItems.push({ text: s, type: 'suggest' });
+          }
+        });
+
+      const contextual = `${q} ${c.name}`;
+      if (!instantItems.some(i => i.text.toLowerCase() === contextual.toLowerCase())) {
+        instantItems.push({ text: contextual, type: 'suggest' });
+      }
+      renderAutocompleteList(instantItems, true);
+
+      const live = await fetchYouTubeSuggestions(q);
+      if (reqId !== acRequestId) return;
+
+      let merged = [];
+      state.searchHistory
+        .filter(h => h.toLowerCase().includes(qLower))
+        .slice(0, 3)
+        .forEach(h => merged.push({ text: h, type: 'history' }));
+
+      live.forEach(s => {
+        if (!merged.some(i => i.text.toLowerCase() === s.toLowerCase())) {
+          merged.push({ text: s, type: 'suggest' });
+        }
+      });
+
+      instantItems.forEach(item => {
+        if (!merged.some(i => i.text.toLowerCase() === item.text.toLowerCase())) {
+          merged.push(item);
+        }
+      });
+
+      renderAutocompleteList(merged, false);
+    }
+
+    function executeSearch(query) {
+      const clean = query.trim();
+      if (!clean) return;
+      state.searchQuery = clean;
+      el.searchInput.value = clean;
+      el.clearSearchBtn.classList.remove('hidden');
+      el.acDropdown.classList.add('hidden');
+      el.searchFiltersBar.classList.remove('hidden');
+
+      state.searchHistory = [clean, ...state.searchHistory.filter(h => h !== clean)].slice(0, 15);
+      localStorage.setItem('az_yt_search_history', JSON.stringify(state.searchHistory));
+
+      showFeedView();
+      renderNavigation();
+      renderCategoryChips();
+      loadVideos(true);
+    }
+
+    // =========================================================================
+    // 9. WATCH VIEW (PLAYER + RELATED VIDEOS)
+    // =========================================================================
+    function showFeedView() {
+      el.watchIframe.src = '';
+      el.watchView.classList.add('hidden');
+      el.feedView.classList.remove('hidden');
+    }
+
+    function openWatchView(video) {
+      state.currentVideo = video;
+      const c = getCountry();
+      el.feedView.classList.add('hidden');
+      el.watchView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      el.watchCountryBadge.textContent = `${c.flag} ${c.name}`;
+      el.watchIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(video.id)}?autoplay=1&rel=0`;
+      el.watchTitle.textContent = video.title;
+      el.watchChannelName.textContent = video.channel;
+      el.watchChannelAvatar.textContent = (video.channel || 'A').charAt(0).toUpperCase();
+      el.watchLikeCount.textContent = formatViews(video.likes) || 'Лайк';
+      el.watchYtLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`;
+
+      const metaParts = [];
+      if (video.views) metaParts.push(`${formatViews(video.views)} тамошо`);
+      if (video.publishedAt) metaParts.push(formatRelativeTime(video.publishedAt));
+      el.watchMetaLine.textContent = metaParts.join('  •  ');
+      el.watchDescription.textContent = video.description || 'Тавсиф мавҷуд нест.';
+      el.watchDescription.classList.add('line-clamp-3');
+      el.toggleDescBtn.textContent = 'Бештар';
+
+      updateWatchSaveButton();
+      loadRelatedVideos(video);
+    }
+
+    function updateWatchSaveButton() {
+      if (!state.currentVideo) return;
+      const saved = state.bookmarks.some(b => b.id === state.currentVideo.id);
+      el.watchSaveText.textContent = saved ? 'Нигоҳ дошта шуд' : 'Нигоҳ доштан';
+      el.watchSaveBtn.className = saved
+        ? 'shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ytGold/20 border border-ytGold/40 text-xs sm:text-sm font-semibold text-ytGold transition'
+        : 'shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ytHover hover:bg-[#383838] text-xs sm:text-sm font-medium text-white transition';
+    }
+
+    async function loadRelatedVideos(video) {
+      const others = state.videos.filter(v => v.id !== video.id);
+      renderRelatedList(others);
+
+      if (!state.apiKey) return;
+      try {
+        const c = getCountry();
+        const key = encodeURIComponent(state.apiKey.trim());
+        const q = video.title.split(' ').slice(0, 4).join(' ');
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&regionCode=${c.code}&q=${encodeURIComponent(q)}&maxResults=12&key=${key}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) return;
+        const related = (data.items || [])
+          .filter(i => i.id?.videoId && i.id.videoId !== video.id)
+          .map(i => ({
+            id: i.id.videoId,
+            title: i.snippet?.title || '',
+            channel: i.snippet?.channelTitle || '',
+            thumbnail: i.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${i.id.videoId}/hqdefault.jpg`,
+            publishedAt: i.snippet?.publishedAt || '',
+            description: i.snippet?.description || ''
+          }));
+        if (related.length) {
+          state.relatedVideos = related;
+          renderRelatedList(related);
+        }
+      } catch {
+        // Fallback to existing feed videos already rendered
+      }
+    }
+
+    function renderRelatedList(list) {
+      el.relatedVideosList.innerHTML = list.slice(0, 14).map(v => {
+        const thumb = v.thumbnail || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+        return `
+          <div data-rel-vid="${escapeHtml(v.id)}" class="rel-card cursor-pointer flex gap-2.5 group">
+            <div class="w-40 aspect-video rounded-lg overflow-hidden bg-ytSurface shrink-0">
+              <img src="${escapeHtml(thumb)}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-medium text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</div>
+              <div class="text-[11px] text-ytMuted truncate mt-1">${escapeHtml(v.channel)}</div>
+              <div class="text-[11px] text-ytMuted mt-0.5">${formatRelativeTime(v.publishedAt)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.relatedVideosList.querySelectorAll('.rel-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const vid = card.dataset.relVid;
+          const found = state.relatedVideos.find(x => x.id === vid) || state.videos.find(x => x.id === vid);
+          if (found) openWatchView(found);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. COUNTRY MODAL (195 COUNTRIES)
+    // =========================================================================
+    function selectCountry(code) {
+      state.country = code;
+      localStorage.setItem('az_yt_country', code);
+      if (!state.pinnedCountries.includes(code)) {
+        state.pinnedCountries = [code, ...state.pinnedCountries].slice(0, 10);
+        localStorage.setItem('az_yt_pinned', JSON.stringify(state.pinnedCountries));
+      }
+      el.countryModal.classList.add('hidden');
+      updateHeaderAndStatus();
+      renderNavigation();
+      showFeedView();
+      loadVideos(true);
+      const c = getCountry(code);
+      showToast(`Давлат интихоб шуд: ${c.flag} ${c.name}`);
+    }
+
+    function openCountryModal() {
+      state.selectedContinent = 'ALL';
+      el.countrySearchInput.value = '';
+      renderContinentTabs();
+      renderCountryModalContent();
+      el.countryModal.classList.remove('hidden');
+      setTimeout(() => el.countrySearchInput.focus(), 60);
+    }
+
+    function renderContinentTabs() {
+      el.continentTabs.innerHTML = CONTINENTS.map(cont => {
+        const active = state.selectedContinent === cont.id;
+        return `
+          <button data-cont="${cont.id}" class="cont-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+            active ? 'bg-ytRed text-white' : 'bg-ytHover text-gray-300 hover:text-white'
+          }">
+            ${escapeHtml(cont.label)}
+          </button>
+        `;
+      }).join('');
+
+      el.continentTabs.querySelectorAll('.cont-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedContinent = btn.dataset.cont;
+          renderContinentTabs();
+          renderCountryModalContent();
+        });
+      });
+    }
+
+    function renderCountryModalContent() {
+      el.pinnedCountriesGrid.innerHTML = state.pinnedCountries.map(code => {
+        const c = getCountry(code);
+        const active = c.code === state.country;
+        return `
+          <button data-pick="${c.code}" class="pick-country-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+            active ? 'bg-ytRed/20 border-ytRed text-white' : 'bg-ytBg border-white/10 text-gray-200 hover:bg-ytHover'
+          }">
+            <span>${c.flag}</span>
+            <span>${escapeHtml(c.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const q = el.countrySearchInput.value.trim().toLowerCase();
+      const filtered = COUNTRIES.filter(c => {
+        const matchCont = state.selectedContinent === 'ALL' || c.region === state.selectedContinent;
+        const matchText = !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.enName.toLowerCase().includes(q) ||
+          c.code.toLowerCase().includes(q);
+        return matchCont && matchText;
+      });
+
+      el.allCountriesCount.textContent = `Ҳамаи давлатҳо (${filtered.length})`;
+      el.countriesGrid.innerHTML = filtered.map(c => {
+        const active = c.code === state.country;
+        return `
+          <button data-pick="${c.code}" class="pick-country-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${
+            active ? 'bg-ytRed/20 border-ytRed text-white' : 'bg-[#0f0f0f] hover:bg-ytHover border-white/[0.07] text-gray-200'
+          }">
+            <span class="text-2xl leading-none shrink-0">${c.flag}</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[10px] text-ytMuted truncate">${escapeHtml(c.enName)} · ${c.code}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      el.countryModal.querySelectorAll('.pick-country-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectCountry(btn.dataset.pick));
+      });
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS & INFINITE SCROLL
+    // =========================================================================
+    function bindEvents() {
+      el.sidebarToggleBtn.addEventListener('click', () => {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        el.desktopSidebar.classList.toggle('w-60', !state.sidebarCollapsed);
+        el.desktopSidebar.classList.toggle('w-[72px]', state.sidebarCollapsed);
+        el.desktopSidebar.querySelectorAll('.sidebar-label').forEach(node => {
+          node.classList.toggle('hidden', state.sidebarCollapsed);
+        });
+      });
+
+      el.logoHomeBtn.addEventListener('click', () => {
+        state.activeSection = 'home';
+        state.category = 'home';
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        el.clearSearchBtn.classList.add('hidden');
+        el.searchFiltersBar.classList.add('hidden');
+        showFeedView();
+        renderNavigation();
+        renderCategoryChips();
+        loadVideos(true);
+      });
+
+      // Search & Autocomplete (fires on 1st character!)
+      let acTimer = null;
+      el.searchInput.addEventListener('focus', () => updateAutocomplete());
+      el.searchInput.addEventListener('input', () => {
+        el.clearSearchBtn.classList.toggle('hidden', !el.searchInput.value.trim());
+        clearTimeout(acTimer);
+        acTimer = setTimeout(updateAutocomplete, 80);
+      });
+
+      el.searchInput.addEventListener('keydown', e => {
+        if (el.acDropdown.classList.contains('hidden')) return;
+        const rows = el.acDropdown.querySelectorAll('.ac-item');
+        if (!rows.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.acIndex = (state.acIndex + 1) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle('active', i === state.acIndex));
+          el.searchInput.value = state.acItems[state.acIndex].text;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.acIndex = (state.acIndex - 1 + rows.length) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle('active', i === state.acIndex));
+          el.searchInput.value = state.acItems[state.acIndex].text;
+        } else if (e.key === 'Escape') {
+          el.acDropdown.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('click', e => {
+        if (!el.searchForm.contains(e.target) && !el.acDropdown.contains(e.target)) {
+          el.acDropdown.classList.add('hidden');
+        }
+      });
+
+      el.clearSearchBtn.addEventListener('click', () => {
+        el.searchInput.value = '';
+        el.clearSearchBtn.classList.add('hidden');
+        el.searchInput.focus();
+        updateAutocomplete();
+      });
+
+      el.searchForm.addEventListener('submit', e => {
+        e.preventDefault();
+        executeSearch(el.searchInput.value);
+      });
+
+      el.filterTime.addEventListener('change', () => {
+        state.timeFilter = el.filterTime.value;
+        loadVideos(true);
+      });
+
+      el.filterOrder.addEventListener('change', () => {
+        state.orderFilter = el.filterOrder.value;
+        loadVideos(true);
+      });
+
+      el.exitSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        el.clearSearchBtn.classList.add('hidden');
+        el.searchFiltersBar.classList.add('hidden');
+        renderNavigation();
+        renderCategoryChips();
+        loadVideos(true);
+      });
+
+      el.refreshBtn.addEventListener('click', () => loadVideos(true));
+      el.loadMoreBtn.addEventListener('click', () => loadVideos(false));
+
+      // Infinite Scroll Observer
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          if (entries[0].isIntersecting && state.nextPageToken && !state.isLoading && !el.feedView.classList.contains('hidden')) {
+            loadVideos(false);
+          }
+        }, { rootMargin: '300px' });
+        observer.observe(el.infiniteSentinel);
+      }
+
+      // Country Modal
+      el.openCountryBtn.addEventListener('click', openCountryModal);
+      el.closeCountryModal.addEventListener('click', () => el.countryModal.classList.add('hidden'));
+      el.countryModal.addEventListener('click', e => {
+        if (e.target === el.countryModal) el.countryModal.classList.add('hidden');
+      });
+      el.countrySearchInput.addEventListener('input', renderCountryModalContent);
+
+      // Watch View Controls
+      el.backToFeedBtn.addEventListener('click', showFeedView);
+      el.toggleDescBtn.addEventListener('click', () => {
+        const clamped = el.watchDescription.classList.toggle('line-clamp-3');
+        el.toggleDescBtn.textContent = clamped ? 'Бештар' : 'Пӯшидан';
+      });
+      el.watchSubscribeBtn.addEventListener('click', () => {
+        const sub = el.watchSubscribeBtn.textContent.trim() === 'Обуна шудан';
+        el.watchSubscribeBtn.textContent = sub ? 'Шумо обуна ҳастед' : 'Обуна шудан';
+        el.watchSubscribeBtn.className = sub
+          ? 'ml-2 px-4 py-2 rounded-full bg-ytHover text-white text-xs sm:text-sm font-semibold transition'
+          : 'ml-2 px-4 py-2 rounded-full bg-white text-black hover:bg-gray-200 text-xs sm:text-sm font-semibold transition';
+        showToast(sub ? 'Шумо ба канал обуна шудед' : 'Обуна бекор карда шуд');
+      });
+      el.watchSaveBtn.addEventListener('click', () => {
+        if (!state.currentVideo) return;
+        const idx = state.bookmarks.findIndex(b => b.id === state.currentVideo.id);
+        if (idx >= 0) {
+          state.bookmarks.splice(idx, 1);
+          showToast('Аз рӯйхат хориҷ шуд');
+        } else {
+          state.bookmarks.unshift(state.currentVideo);
+          showToast('Видео нигоҳ дошта шуд');
+        }
+        localStorage.setItem('az_yt_bookmarks', JSON.stringify(state.bookmarks));
+        updateWatchSaveButton();
+        renderNavigation();
+      });
+      el.watchShareBtn.addEventListener('click', () => {
+        if (!state.currentVideo) return;
+        const link = `https://www.youtube.com/watch?v=${state.currentVideo.id}`;
+        const tmp = document.createElement('textarea');
+        tmp.value = link;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast('Пайванди видео нусхабардорӣ шуд');
+      });
+
+      // Settings / API Key Modal
+      const openSettings = () => {
+        el.apiKeyInput.value = state.apiKey;
+        el.apiKeyInput.type = 'password';
+        el.settingsModal.classList.remove('hidden');
+      };
+      el.openSettingsBtn.addEventListener('click', openSettings);
+      el.bannerApiBtn.addEventListener('click', openSettings);
+      el.closeSettingsModal.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+      el.settingsModal.addEventListener('click', e => {
+        if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden');
+      });
+      el.toggleApiEye.addEventListener('click', () => {
+        el.apiKeyInput.type = el.apiKeyInput.type === 'password' ? 'text' : 'password';
+      });
+      el.saveApiBtn.addEventListener('click', () => {
+        const val = el.apiKeyInput.value.trim();
+        if (!val) {
+          showToast('Лутфан калиди API-ро ворид кунед');
+          return;
+        }
+        state.apiKey = val;
+        localStorage.setItem('az_yt_api_key', val);
+        el.settingsModal.classList.add('hidden');
+        updateHeaderAndStatus();
+        showToast('YouTube API фаъол шуд! Видеоҳои воқеӣ боргирӣ мешаванд.');
+        loadVideos(true);
+      });
+      el.clearApiBtn.addEventListener('click', () => {
+        state.apiKey = '';
+        localStorage.removeItem('az_yt_api_key');
+        el.apiKeyInput.value = '';
+        el.settingsModal.classList.add('hidden');
+        updateHeaderAndStatus();
+        showToast('Калиди API нест шуд');
+        loadVideos(true);
+      });
+    }
+
+    // =========================================================================
+    // 12. SAFE INITIALIZATION
+    // =========================================================================
+    function initApp() {
+      try {
+        initIntroSplash();
+        updateHeaderAndStatus();
+        renderNavigation();
+        renderCategoryChips();
+        bindEvents();
+        loadVideos(true);
+      } catch (err) {
+        console.error('Initialization error:', err);
+        if (el.introSplash) el.introSplash.style.display = 'none';
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
