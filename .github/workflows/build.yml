@@ -1,0 +1,75 @@
+name: Build AZIZZODA Explorer APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 2. Auto-unzip project if uploaded as ZIP
+        run: |
+          if [ ! -f "package.json" ]; then
+            ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Unzipping $ZIP_FILE..."
+              unzip -o "$ZIP_FILE" -d .
+            else
+              echo "Error: Neither package.json nor a .zip file was found!"
+              exit 1
+            fi
+          fi
+          ls -la
+
+      - name: 3. Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 4. Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 5. Install npm dependencies
+        run: npm install
+
+      - name: 6. Add Android platform & generate App Icons
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx capacitor-assets generate --android || true
+          npx cap sync android
+
+      - name: 7. Enable internet & hardware acceleration in AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "usesCleartextTraffic" "$MANIFEST"; then
+            sed -i 's/<application/<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"/' "$MANIFEST"
+          fi
+
+      - name: 8. Build Debug APK with Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: 9. Prepare APK file
+        run: |
+          mkdir -p output
+          cp android/app/build/outputs/apk/debug/app-debug.apk output/AZIZZODA-Explorer.apk
+
+      - name: 10. Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZIZZODA-Explorer-APK
+          path: output/AZIZZODA-Explorer.apk
+          retention-days: 30
